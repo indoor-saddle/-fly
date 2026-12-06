@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微分を打つハエ</title>
+<meta name="description" content="FlyWire のショウジョウバエ脳モデル（キノコ体）が、微分の答えを1キーずつ決めて、3D のハエがキーボードを押します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header class="masthead">
+  <h1>ハエの脳が、<wbr>微分を打つ。</h1>
+  <p class="lede">ショウジョウバエの脳の配線（FlyWire）をそのままシミュレーションしたモデルが、答えのキーを1つずつ決めます。3D のハエはそのキーまで歩いて、前脚で押します。</p>
+</header>
+
+<main class="desk">
+  <section class="stage" aria-label="キーボードを打つハエ">
+    <canvas id="fly"></canvas>
+    <div class="loading" id="loading" role="status">
+      <p id="loadText">ハエを起こしています…</p>
+      <div class="bar"><span id="loadBar"></span></div>
+    </div>
+    <div class="speed" role="group" aria-label="再生速度">
+      <button type="button" data-speed="1" aria-pressed="true">1倍</button>
+      <button type="button" data-speed="2" aria-pressed="false">2倍</button>
+      <button type="button" data-speed="4" aria-pressed="false">4倍</button>
+    </div>
+  </section>
+
+  <section class="paper screen" aria-live="polite">
+    <div class="question" id="question"><span class="dx">d/dx</span> <span class="hint">式を入れてください</span></div>
+    <ol class="terms" id="terms"></ol>
+    <div class="answer" id="answer" hidden></div>
+  </section>
+
+  <section class="paper controls">
+    <form id="form" autocomplete="off">
+      <label for="expr">微分する式</label>
+      <div class="row">
+        <input id="expr" name="expr" value="3*x^4 + 2*x^2 + 5" spellcheck="false" inputmode="text" aria-describedby="exprHelp exprError">
+        <button type="submit" id="go" disabled>ハエに解かせる</button>
+      </div>
+      <p class="help" id="exprHelp">係数 1〜9、指数 0〜9 の項を <code>+</code> でつなげます。例：<code>7*x^3</code>　<code>x^5</code>　<code>4*x</code>　<code>9</code></p>
+      <p class="error" id="exprError" hidden></p>
+      <div class="examples" id="examples">
+        <button type="button">x^3</button>
+        <button type="button">6*x^4</button>
+        <button type="button">3*x^4 + 2*x^2 + 5</button>
+        <button type="button">8*x^9 + x^2</button>
+        <button type="button">9*x^7 + 4*x^3 + 7*x</button>
+      </div>
+    </form>
+    <p class="model" id="model">脳を読み込んでいます</p>
+  </section>
+
+  <section class="paper log">
+    <h2>脳が決めたキー</h2>
+    <p class="help">1キーごとに、キノコ体の約 450 個の神経細胞（KC）が反応し、その結果からいちばん押したいキーが選ばれます。「自信」は2番目のキーとの差です。</p>
+    <ol id="log"></ol>
+  </section>
+</main>
+
+<section class="notes">
+  <div>
+    <h2>ここで起きていること</h2>
+    <p>式は JavaScript が項に分けて、係数と指数を読み取ります。脳には「係数・指数・ここまで打った答えの形」が匂いのような入力として届きます。届いた先は、ショウジョウバエの嗅覚の投射ニューロン 685 個です。</p>
+    <p>その先のキノコ体（ケニオン細胞 5,177 個、出力ニューロン 96 個）は、FlyWire コネクトームの実際の配線のまま、1 回 1 秒ぶんシミュレーションします。出力ニューロンは 14 個のキーに割り振ってあり、ドーパミンで最も抑えられたキーが押されます。</p>
+    <p>学習で変えたのは、ケニオン細胞から出力ニューロンへの 62,261 個のシナプスの強さだけです。正解のキーにドーパミンを与える練習を、90 問（係数 1〜9 × 指数 0〜9）でくり返しました。</p>
+  </div>
+  <div>
+    <h2>できること、できないこと</h2>
+    <p>このハエは、学習した 90 種類の項の微分を記憶して打っています。微分の規則を理解したわけではありません。学習していない指数（10 以上）は答えられません。</p>
+    <p>多項式は、JavaScript が項を1つずつ見せて、答えを <code>+</code> でつないでいます。和の微分が項ごとの微分の和になるのは、この見せ方として人が与えた部分です。</p>
+    <p>評価では、1項の全文正答率が約 98%、多項式で約 92% でした。間違えることがあります。答え合わせの「先生」は、教材を作った SymPy の答えで、ハエはこれを見ていません。</p>
+  </div>
+  <div>
+    <h2>使っているもの</h2>
+    <p>脳のシミュレーター FlyBrain と 3D の体の動かし方は <a href="https://github.com/satorunet/hae">satorunet/hae</a>（MIT）。脳のモデルは Shiu et al. 2024（MIT）、配線は <a href="https://codex.flywire.ai/">FlyWire</a>（CC-BY 4.0）。体は NeuroMechFly v2（<a href="https://github.com/NeLy-EPFL/flygym">flygym</a>、Apache-2.0）、描画は three.js（MIT）。</p>
+  </div>
+</section>
+
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

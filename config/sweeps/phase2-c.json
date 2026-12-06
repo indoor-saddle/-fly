@@ -1,0 +1,12 @@
+{
+  "reps": 4,
+  "base": { "sim": { "lookMs": 1000, "baseHz": 160 },
+            "encoder": { "name": "v1", "unit": "alpn", "code": "onehot", "gain": { "c": 1, "n": 1, "phase": 1, "last": 1 } } },
+  "grid": {
+    "encoder.size": [
+      { "c": 6,  "n": 12, "phase": 12, "last": 6 },
+      { "c": 12, "n": 12, "phase": 12, "last": 0 },
+      { "c": 24, "n": 24, "phase": 24, "last": 0 }
+    ]
+  }
+}

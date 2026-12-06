@@ -1,0 +1,12 @@
+{
+  "domain": "D1",
+  "reps": 4,
+  "base": { "encoder": { "name": "v1", "unit": "glom", "code": "onehot",
+            "size": { "c": 4, "n": 6, "phase": 6, "last": 3 }, "gain": { "c": 1, "n": 1, "phase": 1, "last": 1 } } },
+  "grid": {
+    "encoder.unit": ["glom", "alpn"],
+    "encoder.size.n": [6, 12],
+    "sim.lookMs": [400, 1000],
+    "sim.baseHz": [80, 160]
+  }
+}

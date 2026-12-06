@@ -1,0 +1,7 @@
+node_modules/
+results/
+data/generated/
+# モデルは Web で使う D2 だけを公開する（他は手元だけ）
+models/*
+!models/D2.bin.gz
+!models/D2.json

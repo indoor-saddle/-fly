@@ -1,0 +1,55 @@
+{
+  "brain": {
+    "dir": "brain",
+    "flybrainJs": "flybrain.js",
+    "wasm": "flybrain.wasm",
+    "graph": "data/flywire783.fbg.gz",
+    "mb": "data/mb783.json"
+  },
+  "sim": {
+    "lookMs": 1000,
+    "baseHz": 160,
+    "seed": 1
+  },
+  "encoder": {
+    "name": "v1",
+    "salt": 0,
+    "unit": "alpn",
+    "code": "onehot",
+    "size": {
+      "c": 24,
+      "n": 24,
+      "phase": 24,
+      "last": 0
+    },
+    "gain": {
+      "c": 1,
+      "n": 1,
+      "phase": 1,
+      "last": 1
+    }
+  },
+  "plasticity": {
+    "tauTrace": 40,
+    "tauDopa": 10000000,
+    "gainMin": 0.05,
+    "gainMax": 2
+  },
+  "decode": {
+    "maxKeys": 12
+  },
+  "eval": {
+    "stepTrials": 20,
+    "fullTrials": 30,
+    "sepReps": 4
+  },
+  "readout": {
+    "mode": "single"
+  },
+  "learn": {
+    "eta": 0.0003,
+    "dopamine": 1,
+    "feedbackMs": 300,
+    "marginMin": 0.05
+  }
+}

@@ -1,0 +1,201 @@
+/* 方眼ノートの上に、ハエを覗く暗い観察窓がひとつ。
+   色はノートの紙と紺のインク、差し色はショウジョウバエの赤い眼だけ。 */
+:root {
+  --paper: #f3f6f4;
+  --grid: #dbe4e6;
+  --ink: #1d2b3a;
+  --ink-soft: #55657a;
+  --eye: #b3261e;          /* ショウジョウバエの眼の赤 */
+  --glow: #58c4ff;         /* 3D のキーが光る色 */
+  --window: #161b22;
+  --ok: #2f7d4f;
+  --line: #c5d1d6;
+  --focus: #1f6fd1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b2129; --grid: #252d37; --ink: #e3e9ef; --ink-soft: #9aa8b8;
+    --eye: #ff6b5e; --window: #0f1318; --ok: #6fcf97; --line: #33404d; --focus: #7ab4ff;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b2129; --grid: #252d37; --ink: #e3e9ef; --ink-soft: #9aa8b8;
+  --eye: #ff6b5e; --window: #0f1318; --ok: #6fcf97; --line: #33404d; --focus: #7ab4ff;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  font: 400 16px/1.75 "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+a { color: inherit; text-decoration-color: var(--eye); text-underline-offset: 3px; }
+code { font-family: "M PLUS 1 Code", ui-monospace, monospace; font-size: 0.92em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- 見出し */
+.masthead { max-width: 1240px; margin: 0 auto; padding: 40px 24px 20px; }
+.masthead h1 {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(2rem, 5.4vw, 3.6rem);
+  line-height: 1.2;
+  word-break: keep-all;          /* 日本語は <wbr> の所でだけ折り返す */
+  letter-spacing: 0.02em;
+}
+.masthead .lede { margin: 14px 0 0; max-width: 40em; color: var(--ink-soft); font-size: 1.02rem; }
+
+/* ---------------------------------------------------------------- 机の上 */
+.desk {
+  max-width: 1240px; margin: 0 auto; padding: 8px 24px 32px;
+  display: grid; gap: 18px;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  grid-template-areas:
+    "stage controls"
+    "stage log"
+    "screen log";
+}
+.stage { grid-area: stage; }
+.screen { grid-area: screen; }
+.controls { grid-area: controls; }
+.log { grid-area: log; }
+
+.paper {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 18px 20px;
+}
+
+/* 観察窓：ここだけ暗い */
+.stage {
+  position: relative;
+  background: var(--window);
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 420px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+/* canvas は大きさの計算に加えない（描画の解像度が枠を押し広げないように） */
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.loading {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 12px;
+  color: #dfe7ef; text-align: center; background: var(--window);
+  transition: opacity 0.6s ease;
+}
+.loading[hidden] { display: grid; opacity: 0; pointer-events: none; }
+.loading p { margin: 0; font-size: 0.95rem; }
+.loading .bar { width: min(320px, 70vw); height: 4px; background: #2a333e; border-radius: 2px; overflow: hidden; }
+.loading .bar span { display: block; height: 100%; width: 0; background: var(--glow); transition: width 0.2s; }
+.speed { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; }
+.speed button {
+  font: 500 0.82rem/1 inherit; font-family: inherit;
+  color: #c9d3de; background: rgba(22, 27, 34, 0.75); border: 1px solid #36414d;
+  border-radius: 999px; padding: 7px 11px; cursor: pointer;
+}
+.speed button[aria-pressed="true"] { color: #10161c; background: var(--glow); border-color: var(--glow); }
+
+/* ---------------------------------------------------------------- 答えの紙 */
+.screen { font-family: "M PLUS 1 Code", ui-monospace, monospace; }
+.question { font-size: 1.35rem; font-weight: 600; }
+.question .dx { color: var(--eye); }
+.question .hint { color: var(--ink-soft); font-weight: 400; font-family: "Zen Kaku Gothic New", sans-serif; font-size: 1rem; }
+.question sup, .answer sup { font-size: 0.62em; }
+.terms { list-style: none; margin: 10px 0 0; padding: 0; }
+.terms li {
+  display: grid; grid-template-columns: 6.5em 1fr auto; align-items: baseline; gap: 10px;
+  padding: 6px 0; border-top: 1px dashed var(--line);
+}
+.terms .q { color: var(--ink-soft); }
+.terms .typed { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.04em; min-height: 1.6em; }
+.terms .typed.typing::after {
+  content: ""; display: inline-block; width: 0.55em; height: 1.05em; margin-left: 2px;
+  vertical-align: -0.12em; background: var(--eye); animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.terms .mark { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 0.85rem; text-align: right; }
+.terms .mark.ok { color: var(--ok); }
+.terms .mark.ng { color: var(--eye); }
+.answer {
+  margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--ink);
+  font-size: 1.6rem; font-weight: 600;
+}
+.answer small { display: block; font: 400 0.8rem/1.6 "Zen Kaku Gothic New", sans-serif; color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------- 入力 */
+.controls label { font-weight: 700; display: block; margin-bottom: 6px; }
+.row { display: flex; gap: 8px; }
+.row input {
+  flex: 1; min-width: 0;
+  font: 600 1.05rem/1 "M PLUS 1 Code", ui-monospace, monospace;
+  color: var(--ink); background: var(--paper);
+  border: 1.5px solid var(--ink); border-radius: 4px; padding: 10px 12px;
+}
+.row button, .examples button {
+  font-family: inherit; cursor: pointer; border-radius: 4px;
+}
+.row button {
+  font-weight: 700; font-size: 0.98rem; color: #fff; background: var(--eye);
+  border: 0; padding: 0 16px; white-space: nowrap;
+}
+.row button:disabled { background: var(--ink-soft); cursor: default; opacity: 0.7; }
+.help { margin: 8px 0 0; font-size: 0.86rem; color: var(--ink-soft); }
+.error { margin: 8px 0 0; font-size: 0.9rem; color: var(--eye); font-weight: 500; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.examples button {
+  font: 400 0.88rem/1 "M PLUS 1 Code", ui-monospace, monospace;
+  color: var(--ink); background: transparent; border: 1px solid var(--line); padding: 7px 9px;
+}
+.examples button:hover { border-color: var(--ink); }
+.model { margin: 14px 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ---------------------------------------------------------------- 脳の記録 */
+.log h2, .notes h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.log ol { list-style: none; margin: 12px 0 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.log li {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.88rem;
+}
+.log li.pending { opacity: 0.55; }
+.log .ctx { font-family: "M PLUS 1 Code", monospace; color: var(--ink-soft); }
+.log .key {
+  grid-row: span 2; font: 600 1.15rem/1 "M PLUS 1 Code", monospace;
+  min-width: 2.4em; text-align: center; padding: 6px 6px; border: 1.5px solid var(--ink); border-radius: 4px;
+}
+.log .conf { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 0.78rem; }
+.log .conf i { display: block; height: 4px; width: 70px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.log .conf i b { display: block; height: 100%; background: var(--ink); }
+.log li.unsure .conf i b { background: var(--eye); }
+.log .sep { grid-column: 1 / -1; font-size: 0.78rem; color: var(--ink-soft); padding-top: 4px; }
+
+/* ---------------------------------------------------------------- 説明 */
+.notes {
+  max-width: 1240px; margin: 0 auto; padding: 8px 24px 64px;
+  display: grid; gap: 28px; grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.notes p { margin: 10px 0 0; font-size: 0.93rem; max-width: 36em; }
+
+/* ---------------------------------------------------------------- 狭い画面 */
+@media (max-width: 900px) {
+  .desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "screen" "controls" "log"; padding: 8px 16px 24px; }
+  .masthead { padding: 28px 16px 14px; }
+  .notes { grid-template-columns: minmax(0, 1fr); padding: 8px 16px 48px; }
+  .stage { min-height: 0; height: clamp(280px, 82vw, 520px); }
+  .log ol { max-height: 300px; }
+}
+@media (max-width: 420px) {
+  .row { flex-direction: column; }
+  .row button { padding: 12px; }
+  .terms li { grid-template-columns: 5em 1fr; }
+  .terms .mark { grid-column: 1 / -1; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terms .typed.typing::after { animation: none; }
+  .loading { transition: none; }
+}

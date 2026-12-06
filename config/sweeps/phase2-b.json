@@ -1,0 +1,12 @@
+{
+  "domain": "D1",
+  "reps": 4,
+  "base": { "encoder": { "name": "v1", "unit": "alpn", "code": "onehot",
+            "size": { "c": 6, "n": 12, "phase": 12, "last": 6 }, "gain": { "c": 1, "n": 1, "phase": 1, "last": 1 } } },
+  "grid": {
+    "sim.lookMs": [1000, 2000],
+    "sim.baseHz": [160, 300],
+    "encoder.size.n": [6, 12, 24],
+    "encoder.size.phase": [6, 12, 24]
+  }
+}

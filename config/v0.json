@@ -1,0 +1,4 @@
+{
+  "sim": { "lookMs": 400, "baseHz": 80 },
+  "encoder": { "name": "v0", "salt": 0, "alpnPerFeature": 12 }
+}
